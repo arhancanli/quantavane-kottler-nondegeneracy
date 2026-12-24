@@ -1,4 +1,4 @@
 .lake/
-lake-manifest.json
 axioms.txt
+*.log
 __pycache__/

@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# The last step prints the one line that begins with RESULT. It is reached only if every step before it succeeded. The job fails if an identity or an
+# equation is wrong, if lake-manifest.json would change, if a file contains sorry or an axiom, if a file does not compile, if the kernel rejects a file,
+# if a main theorem is missing, or if a theorem uses an axiom other than propext, Classical.choice, Quot.sound.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,28 +18,46 @@ jobs:
         working-directory: lean
     steps:
       - uses: actions/checkout@v4
-      - name: The identities behind the files, in exact fractions
-        run: python3 check_identities.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The identities and the component equations behind the files, exact
+        run: |
+          python3 -m pip install -q sympy
+          python3 -c "import sympy; print('sympy', sympy.__version__)"
+          check() {   # runs a program; it has to end with exit code 0 and with the line given first
+            want=$1; shift
+            if "$@" > check.log 2>&1 && test "$(tail -1 check.log)" = "$want"; then
+              echo "passed: $* ($(grep -c '^ok ' check.log || true) lines ok, $(grep -c 'rejected' check.log || true) wrong variants rejected)"
+            else
+              grep -v '^ok ' check.log | sed 's/^RESULT/result/'; echo "not passed: $*"; return 1
+            fi
+          }
+          check 'RESULT all identities hold' python3 check_identities.py
+          for seed in 1 2 3; do check 'RESULT ALL CHECKS PASSED' python3 check_constant_n.py $seed; done
+          check 'RESULT ALL CHECKS PASSED' python3 check_modes.py 1
       - name: Install Lean
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Get Mathlib
+      - name: Get Mathlib, at the commit in lake-manifest.json
         run: |
-          lake update
-          lake exe cache get
+          cp lake-manifest.json before.json
+          lake exe cache get > cache.log 2>&1 || { tail -20 cache.log; exit 1; }
+          cmp before.json lake-manifest.json
+          rm before.json
+          lake env lean --version
       - name: No gaps, no added axioms
         run: |
-          if grep -nEw 'sorry|admit|native_decide|unsafe|implemented_by' KT*.lean; then exit 1; fi
+          if grep -nEw 'sorry|admit|native_decide|unsafe|implemented_by|extern|csimp|opaque|set_option' KT*.lean; then exit 1; fi
           if grep -nE '^ *(private +|noncomputable +)*axiom ' KT*.lean; then exit 1; fi
       - name: Build all files
         run: lake build
-      - name: Print and check the axioms
-        run: |
-          lake env lean KTAxioms.lean | tee axioms.txt
-          test "$(grep -c "depends on axioms\|does not depend on any axioms" axioms.txt)" = "$(grep -c '^#print axioms' KTAxioms.lean)"
-          if tr '\n' ' ' < axioms.txt | grep -oE 'depends on axioms: \[[^]]*\]' | sed 's/.*\[//; s/\]//' | tr ',' '\n' | tr -d ' ' | sort -u | grep -vxE 'propext|Classical\.choice|Quot\.sound'; then exit 1; fi
+      - name: Statements and axioms
+        run: lake env lean KTAxioms.lean | tee axioms.txt
       - name: Replay through the kernel
         run: |
-          for m in $(ls KT*.lean | grep -v KTAxioms | sed 's/.lean$//'); do echo "replay $m"; lake env leanchecker $m; free -m | sed -n 2p; done
-          echo REPLAY DONE
+          for m in $(ls KT*.lean | grep -v KTAxioms | sed 's/.lean$//'); do echo "replay $m"; lake env leanchecker $m || exit 1; done
+          echo "all files replayed"
+      - name: Main theorems and axioms, result
+        run: python3 check_axioms.py axioms.txt

@@ -1,28 +1,29 @@
-# Lean proof for one part of the paper: the radial equation of the scalar modes
+# Lean proofs for the paper: the radial equations of all types of modes except l = 1
 
-Lean 4.35.0, Mathlib commit 56a005855ea17e0b0958f73ec801ae140b0a1679. No `sorry`, no `native_decide`, no added axiom, no option raised.
+Lean 4.35.0, Mathlib commit 56a005855ea17e0b0958f73ec801ae140b0a1679 (`lake-manifest.json` is included). No `sorry`, no `native_decide`, no added axiom, no option raised.
 `KTAxioms.lean` prints the main statements and the axioms they use: `propext`, `Classical.choice`, `Quot.sound`.
 
-**Only the analysis of the radial equation is formalised.** The reduction from the tensor equation to the radial equation is not. So these files do
-not prove by themselves that a Kottler metric is non-degenerate. **This alone does not prove Conjecture 3.12** of Chrusciel, Delay and Klinger
-(arXiv:1710.07597).
+"The paper" is A. Canli, "Non-degeneracy of Riemannian Kottler metrics with negative cosmological constant" (version 1.1, 24 December 2026), in the folder `paper`.
+The files KTBasic to KTExample are those of version 1.0, unchanged (scalar modes with k^2 > max(nK, 0)). New in version 1.1 are KTSturm, KTConstant, KTCritical, KTVector, KTTensor and KTDisc.
 
-The reduction is proved on paper in A. Canli, "Riemannian Kottler metrics with negative cosmological constant are non-degenerate" (version 1.0,
-24 December 2026), called "the paper" here, Sections 2 to 4. Lemma 6 there shows that for a scalar master mode of the L2 kernel the function u is bounded near r_h
-and p u' -> 0 at infinity; Lemma 5 shows that the mode is pure gauge if u = 0, and Lemma 2 that it then vanishes. These lemmas are not formalised.
+**What is formalised is the analysis of the ordinary differential equations for the components of a mode.** The decomposition of a tensor into modes, and the regularity and decay of
+the elements of the L2 kernel, are not formalised. The linearised Einstein equations are written down in components; they are not derived from a metric in Lean. For k^2 > max(nK, 0) the starting
+point is the master equation. **So these files do not prove that a Kottler metric is non-degenerate, and they do not prove Conjecture 3.12 or Conjecture B** of Chrusciel, Delay and
+Klinger (arXiv:1710.07597).
 
-## The statement
+Common hypotheses (structure `Hole`): n >= 2, K in {1, 0, -1}, M real (negative mass is allowed), f = r^2 + K - 2M/r^(n-1), r_h > 0, f(r_h) = 0, f'(r_h) > 0. This says exactly that r_h is the largest zero of
+f and that it is simple (`hole_iff`). The units are Ric g = -(n+1) g, that is Lambda = -n(n+1)/2. M is the mu of the paper with its length l = 1. The frequency w is any real number. All equations are meant for r > r_h.
 
-Let n >= 2, K in {1, 0, -1}, M real (negative mass is allowed), f(r) = r^2 + K - 2M/r^(n-1), and let r_h > 0 be a zero of f with f'(r_h) > 0. This says
-exactly that r_h is the largest zero of f and that it is simple (`hole_iff`). The units are Ric g = -(n+1) g, that is Lambda = -n(n+1)/2.
-Let k^2 > max(nK, 0), m = k^2 - nK, H = m + n(n+1)M/r^(n-1), p = f/(r^(n-2) H^2), q = k^2 [2m - (n+1)(n-2) 2M/r^(n-1)]/(2 r^n H^3), and let w be real.
-If u (complex values) solves
+k = 0 is not K = 0. k = 0 means scalar modes that are constant on the horizon N, for every K. The toroidal horizon is K = 0; it is covered by all theorems. `no_constant_mode_torus` states the
+case k = 0, K = 0 by itself.
 
-    (p u')' = (q + w^2/(f r^(n-2) H^2)) u      for r > r_h,
+## Scalar type, k^2 > max(nK, 0): the master equation
+
+Let m = k^2 - nK, H = m + n(n+1)M/r^(n-1), p = f/(r^(n-2) H^2), q = k^2 [2m - (n+1)(n-2) 2M/r^(n-1)]/(2 r^n H^3). If u (complex values) solves
+
+    (p u')' = (q + w^2/(f r^(n-2) H^2)) u,
 
 if u is bounded near r_h, and if p u' -> 0 for r -> infinity (this is b = 0), then u = 0. (`no_mode`)
-
-## Table
 
 | statement | Lean name (file) | what is assumed |
 | --- | --- | --- |
@@ -36,43 +37,91 @@ if u is bounded near r_h, and if p u' -> 0 for r -> infinity (this is b = 0), th
 | **the theorem above** | `no_mode_real`, `no_mode` (KTMain) | u is differentiable, p u' is differentiable and the equation holds for r > r_h; u bounded near r_h; p u' -> 0 at infinity |
 | the same with the condition at infinity written as b = lim r^(4-n) u' = 0 | `no_mode_b` (KTBoundary) | the same |
 | the same for the frequencies w = 2 pi T j, T = f'(r_h)/(4 pi), j any integer | `no_mode_circle` (KTMain) | the same |
-| u = h_0 Phi, h_0 = r^(n/2-1) H, turns the master equation f (f Phi')' = (V_S + w^2) Phi into the radial equation | `hasDerivAt_fsg`, `MasterSolution.radial` (KTMaster) | V_S is the printed potential, eq. (3.6), (3.7) of Kodama and Ishibashi (hep-th/0305147), for lambda = -1 in their notation, that is Lambda = -n(n+1)/2 and Ric = -(n+1)g |
+| u = h_0 Phi, h_0 = r^(n/2-1) H, turns the master equation f (f Phi')' = (V_S + w^2) Phi into the radial equation | `hasDerivAt_fsg`, `MasterSolution.radial` (KTMaster) | V_S is the printed potential, eq. (3.6), (3.7) of Kodama and Ishibashi (hep-th/0305147), for lambda = -1 in their notation |
 | no solution Phi of the master equation | `no_master_mode` (KTMaster) | Phi bounded near r_h; (f/h_0^2)(h_0 Phi)' -> 0 at infinity |
 | examples of the hypotheses for K = 1, K = 0, and K = -1 with M < 0; all hypotheses hold together for every j | `sphere_hole`, `planar_hole`, `negative_mass_hole`, `sphere_zero_mode` (KTExample, KTMaster) | |
 | one value of V_S, computed by hand from the printed formula | `VS_value` (KTExample) | |
 
-Boundedness near r_h is weaker than what smoothness on the disc gives (u = O(rho^|j|), with rho the distance from r = r_h and w = 2 pi T j), so nothing about
-regularity is lost.
+*Proof.* With W = p alpha/r the function E = p u' u + W u^2 has the derivative p (u' + alpha u/r)^2 + [C/(r^n H^2) + w^2/(f r^(n-2) H^2)] u^2 >= 0. At infinity E -> 0, so E <= 0. If E were
+negative somewhere, then E <= -c < 0 near r_h, hence p (u^2)' <= -c there. As p vanishes to first order at r_h, u^2 would grow like log(1/(r - r_h)), but u is bounded. So E = 0, then E' = 0 and
+u = 0. The deformation is that of Proposition 8 of the paper; the paper integrates the same identity. The second proof (Section 5 of the paper) is not used here.
 
-## The proof
+## The other modes: the equations
 
-With W = p alpha/r the function E = p u' u + W u^2 has the derivative
+A mode is e^{iwt} times functions of r. Primes are derivatives in r.
 
-    E' = p (u' + alpha u/r)^2 + [C/(r^n H^2) + w^2/(f r^(n-2) H^2)] u^2 >= 0.
+**k = 0** (`ConstantMode`): h = e^{iwt} (f P dt^2 + 2 (T/f) dt dr + (R/f) dr^2 + 2 r^2 G gamma). With z = r G:
 
-At infinity E -> 0, so E <= 0. If E were negative somewhere, then E <= -c < 0 near r_h, hence p (u^2)' <= -c there. As p vanishes to first order at r_h, u^2
-would grow like log(1/(r - r_h)), but u is bounded. So E = 0, then E' = 0 and u = 0. No integral is used, and the terms with w^2 only help.
-The deformation is that of Proposition 8 of the paper; the paper integrates the same identity.
-A second proof by the static solution and a comparison argument exists for k^2 >= 2(n-1)K (Section 5 of the paper), so for space forms. It is not used here,
-because it needs the existence of the regular static solution and its continuity in k^2.
+    trace    P + R + 2n G = 0
+    div_t    r T' + n T + i w r P = 0
+    div_r    2 f^2 (r R' + n R - 2n G) - r f f' (P - R) + 2 i w r T = 0
+    ein_tr   w (2 f z' - f' z - f R) = 0
+    ein_tf   f^2 (2 z'' - P' - R') + 2 w^2 z + 2 i w T = 0                                  (difference of the components tt and rr)
+    ein_ij   2(n-1) f^2 (R - 2 z') - 2 f f' z - r [f^2 (P' + R') - 2 f f' R - 2 f^2 R' + 2 f f' z' + 2 f^2 z'' - 2 w^2 z - 2 i w T] + 4(n+1) r f z = 0
+
+These are not printed in the paper. They are tr h = 0, div h = 0 and the linear part of Ric + (n+1) g = 0, with Ric_ab = Ric(g_2)_ab - n D_a D_b rho/rho and
+Ric_ij = [(n-1)(K - |d rho|^2) - rho Lap(rho)] gamma_ij for a metric g_2 + rho^2 gamma. `check_constant_n.py` compares them with these formulas, in exact fractions at random points, for n = 2, 3, 7 and random rational
+values of n. `check_modes.py` compares them with the full metric for n = 2, 3.
+
+**Vector type** (`VectorMode`): h_ti = r^2 a V_i, h_ri = r^2 b V_i, h_ij = 2 r^2 H V_ij, so a = f_t/r, b = f_r/r, H = H_T in the notation of the paper. With A_t = a + i w H/k_V, A_r = b + H'/k_V,
+F_rt = a' - i w b, m_V = k_V^2 - (n-1)K:
+
+    ein_t    (r^(n+2) F_rt)' = m_V r^n A_t/f
+    ein_r    -i w r^2 F_rt = m_V f A_r
+    div      (r^(n+2) f b)' = -m_V r^n H/k_V - i w r^(n+2) a/f
+
+The first two are the equation D_b(r^(n+2) F^{ba}) = m_V r^n A^a of Section 6.1 of the paper, for every n. For a Killing field V one has m_V = 0 and V_ij = 0, and H does not occur in the equations; put H = 0.
+`check_modes.py` compares all three with the full metric for n = 2, 3.
+
+**Tensor type** (`TensorMode`): h_ij = 2 r^2 psi T_ij with (r^n f psi')' = [w^2 r^n/f + (lambda_L - 2(n-1)K) r^(n-2)] psi. This is equation (20) of the paper, for every n. `check_modes.py` compares it with the
+full metric in examples (n = 3, flat horizon; n = 4, products of two surfaces, K = 1, 0, -1).
+
+## The other modes: the theorems
+
+| the paper | Lean name (file) | differences |
+| --- | --- | --- |
+| Section 6.3, scalar type, k = 0: no such mode in the kernel unless K = 1 and (n+1) r_h^2 = n-1 | `no_constant_mode` (KTConstant); `no_constant_mode_torus` for K = 0; `no_constant_mode_circle` for w = 2 pi T j | Other proof. The paper subtracts the variation of the mass and a gauge term, and uses the period beta and the maximum principle of Lemma 2. Here the components are solved: for w != 0 by the energy lemma for r G/f', for w = 0 by two first integrals and the behaviour at r_h |
+| Section 6.3: the variation of 2 mu is constant | `ConstantMode.static_solution` (KTConstant), the constant c | only for w = 0 and G -> 0 at infinity; for w != 0 it is the equation `ein_tr` |
+| Section 6.3 (iii), (iv): at the critical mass the space of these modes has dimension one | `critical_unique`, `static_mode`, `static_mode_bolt`, `static_mode_decay` (KTCritical) | the paper gets the mode by solving an elliptic equation; here it is written down: G = r^(-n-1), P = r^(-n-1) ((n-1)x - 2n r^2)/f, R = -P - 2nG, with x = 2M/r^(n-1). That it is smooth over r = r_h and in L2 is not formalised, only P - R -> 0 and the size r^(-n-1) |
+| the critical mass, equation (2) of the paper | `critical_hole` (KTCritical) | existence of the hole for every n >= 2, with M = n/(n+1) r_h^(n-1) |
+| Section 6.1, vector type, m_V > 0 | `VectorMode.zero_of_pos` (KTVector) | the energy identity of the paper for A, as a monotone energy instead of an integral. The last step of the paper (h is pure gauge, Lemma 2) is replaced by a second energy identity, for H_T, which uses div h = 0 |
+| Section 6.1, vector type, m_V = 0 (V a Killing field) | `VectorMode.zero_of_killing` (KTVector) | the same; instead of the function lambda with A = d lambda the equation div h = 0 is used |
+| Section 6.1, both cases | `no_vector_mode` (KTVector) | m_V >= 0, and k_V != 0 if m_V != 0, are hypotheses. They are true for every V on a closed manifold |
+| Section 6.2, tensor type, Theorem 2 (b): no mode under the bound (3) | `no_tensor_mode` (KTTensor) | the same substitution psi = r^(-(n-1)/2) chi for K = 1, 0; no substitution for K = -1 |
+| the energy argument that all of these use | `sturm` (KTSturm) | (P u')' = Q u, P > 0, Q >= 0, u -> 0 at infinity; at r_h either u -> 0, or u bounded and P <= L (r - r_h) |
+| (5) in Section 2, for functions: if e^{ij theta} H(r) is continuous on the disc, then H is bounded near r_h, and H -> 0 if j != 0 | `disc_limit` (KTDisc) | only this weaker form; for the components of one-forms and tensors the conditions are stated in words below |
+
+## Hypotheses at the ends, in words
+
+Smooth at r = r_h means smooth on the disc with coordinates (t, r), whose centre is r = r_h.
+
+- k = 0: G is bounded near r_h. If w = 0, also P - R -> 0 (at the centre a rotation-invariant symmetric tensor on the disc is a multiple of the metric) and
+  T -> 0 (this is h(d_t, f d_r), and d_t vanishes at the centre). At infinity G -> 0.
+- Vector type: a -> 0 at r_h (d_t vanishes there), H bounded, H -> 0 if w != 0 (a smooth function with nonzero frequency vanishes at
+  the centre), f b -> 0 if w = 0 (f d_r vanishes there). At infinity a -> 0 and H -> 0.
+- Tensor type: psi bounded near r_h, r^((n-1)/2) psi -> 0 at infinity.
+
+For an element of the L2 kernel the conditions at r_h follow from smoothness and those at infinity from Lemma 1 of the paper (a theorem of Lee); this is not formalised.
+The conditions at r_h cannot be dropped: `rotation_mode` (the first order of a slow rotation) satisfies all equations of vector type with w = 0, m_V = 0 and tends to zero at
+infinity, and `static_mode` does the same for k = 0 at every mass. These two also show that the equations have solutions other than zero.
 
 ## What is NOT formalised
 
-- The tensor equation, the decomposition into modes, gauge invariance, and the reduction of the scalar type to the master equation.
-- That an L2 kernel element gives a function u that is bounded at r_h and has b = 0 at infinity. In particular the meaning of b = 0 for Phi in the cases
-  n = 2 (a Robin condition), n = 3, 4 and n >= 5.
-- That u = 0 implies that the tensor vanishes.
-- Regularity and decay of L2 kernel elements (elliptic theory, a theorem of Lee), and that scalar master modes have k^2 > max(nK, 0) (Lichnerowicz and Obata).
-- The vector type and the tensor type, the scalar type with k = 0 and with m = 0 (l = 1 on the round sphere). The kernel element at the critical mass (K = 1) is a
-  mode with k = 0, so it is not covered here. The theorem above does hold at the critical mass: there is no exception for k^2 > max(nK, 0).
-- That V_S is the right potential for the linearised Einstein equation. It is copied from the literature; the files show that it fits the radial equation.
+- The decomposition into modes, and that P_L h = 0 for h in L2 implies the component equations.
+- Regularity and decay of the elements of the L2 kernel (elliptic theory, a theorem of Lee), and so the conditions at r_h and at infinity.
+- For k^2 > max(nK, 0): the reduction of the linearised Einstein equations to the master equation, that a kernel element gives a function u that is bounded at r_h and has b = 0 at infinity, and that u = 0
+  implies that the tensor vanishes. The potential V_S is copied from the literature; the files show that it fits the radial equation.
+- The scalar type with l = 1 on the round sphere (Section 6.4).
+- Theorem 2 (c), the modes that exist when the bound (3) fails; that constant curvature implies (3); m_V >= 0; that scalar modes with k > 0 have k^2 >= nK, with equality only on the round sphere (Lichnerowicz, Obata).
 
 ## Check
 
-    python3 check_identities.py       # the algebraic identities in exact fractions at 400 random points
-    lake update
+    python3 check_identities.py       # identities of the master equation, exact fractions at random points
+    python3 check_constant_n.py       # the equations for k = 0, any n, exact fractions
+    python3 check_modes.py            # the component equations from the full metric; needs sympy, takes less than a minute
     lake exe cache get
     lake build
-    lake env lean KTAxioms.lean       # statements and axioms
+    lake env lean KTAxioms.lean > axioms.txt
+    python3 check_axioms.py axioms.txt
 
-The workflow `lean.yml` does this and replays every file through the kernel with `leanchecker`.
+The workflow `lean.yml` does this and replays every file through the kernel with `leanchecker`, which is part of Lean. Its last step prints one line that begins with RESULT.
