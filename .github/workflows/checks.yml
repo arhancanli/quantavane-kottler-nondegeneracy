@@ -1,0 +1,42 @@
+name: Checks
+on:
+  push:
+    paths: ['programs/**', '.github/workflows/checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+# run_and_check.sh requires exactly one RESULT line in the whole output of a program, the line "RESULT ALL CHECKS PASSED",
+# and stops if the program ends with an error or if the word FAILED occurs.
+jobs:
+  programs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install numpy (used by check_einstein.py only)
+        run: python3 -m pip install numpy
+      - name: From the constraint equations to the master equation (Lemmas 4 and 5, l = 1)
+        run: |
+          for seed in 1 2 3; do ./run_and_check.sh python3 check_reduction.py $seed; done
+      - name: Linearised Einstein equations from the full metric
+        run: |
+          for seed in 1 2 3; do ./run_and_check.sh python3 check_einstein.py $seed; done
+      - name: Deformed potential (Section 4)
+        run: |
+          for seed in 1 2 3; do ./run_and_check.sh python3 check_deformation.py $seed; done
+      - name: Second proof (Section 5)
+        run: |
+          for seed in 1 2; do ./run_and_check.sh python3 check_second_proof.py $seed; done
+      - name: Modes of tensor type (Section 6.2)
+        run: |
+          for seed in 1 2; do ./run_and_check.sh python3 check_tensor.py $seed; done
+      - name: The checker rejects a failing program
+        run: |
+          if ./run_and_check.sh python3 -c "print('RESULT 1 FAILED')"; then exit 1; fi
