@@ -6,6 +6,7 @@ import KTCritical
 import KTVector
 import KTTensor
 import KTDisc
+import KTDipole
 
 /-! Prints the main statements and the axioms they use. Not a build target. -/
 
@@ -75,3 +76,10 @@ open Kottler
 #print axioms TensorMode.zero_of_hardy
 #print axioms no_tensor_mode
 #print axioms disc_limit
+
+#check @no_dipole_mode
+#print axioms subharmonic_zero
+#print axioms dip_energy
+#print axioms DipoleReal.hasDerivAt_E
+#print axioms DipoleReal.zero
+#print axioms no_dipole_mode

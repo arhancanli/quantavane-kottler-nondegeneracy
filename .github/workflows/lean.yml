@@ -36,6 +36,7 @@ jobs:
           check 'RESULT all identities hold' python3 check_identities.py
           for seed in 1 2 3; do check 'RESULT ALL CHECKS PASSED' python3 check_constant_n.py $seed; done
           check 'RESULT ALL CHECKS PASSED' python3 check_modes.py 1
+          check 'RESULT ALL CHECKS PASSED' python3 check_dipole.py 1
       - name: Install Lean
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none

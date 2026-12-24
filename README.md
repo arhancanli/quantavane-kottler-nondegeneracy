@@ -1,6 +1,6 @@
 # Non-degeneracy of Riemannian Kottler metrics with negative cosmological constant
 
-**Arhan Canli** (Quantavane). Preprint, version 1.1, 24 December 2026: [`paper/main.pdf`](paper/main.pdf). Not peer reviewed.
+**Arhan Canli** (Quantavane). Preprint, version 1.2, 24 December 2026: [`paper/main.pdf`](paper/main.pdf). Not peer reviewed.
 
 A Riemannian Kottler metric is the static black hole with cosmological constant Λ < 0 with time replaced by a periodic imaginary time: g = f dt² + dr²/f + r²γ on R² × N, with f = K + r²/ℓ² − 2μ/r^(n−1) and a closed horizon N of dimension n ≥ 2 with Ric γ = (n−1)Kγ, K = 1, 0, −1. It is called non-degenerate if the linearised Einstein operator P_L = Δ_L + 2(n+1)/ℓ² has no L² kernel. P. T. Chruściel, E. Delay and P. Klinger conjectured in 2017 ([arXiv:1710.07597](https://arxiv.org/abs/1710.07597), Conjecture B):
 
@@ -39,23 +39,25 @@ Details are in `programs/README.txt`. The proofs do not depend on them.
 | `check_tensor.py` | the bound for tensor modes |
 
 ## Formal proofs
-The folder `lean/` contains Lean 4 proofs (with Mathlib) of the analysis of the radial equations, for all types of modes except the scalar modes with l = 1. For n ≥ 2, K = 1, 0, −1, every real mass with a simple horizon r_h and every real frequency:
+The folder `lean/` contains Lean 4 proofs (with Mathlib) of the analysis of the radial equations, for all types of modes. For n ≥ 2, K = 1, 0, −1, every real mass with a simple horizon r_h and every real frequency:
 
 - scalar modes with k² > max(nK, 0): a solution of the master equation that is bounded near r_h and has b = 0 at infinity is zero (with the positivity of f, H and of the deformed potential, and the agreement with the potential printed by Kodama and Ishibashi);
-- scalar modes with k = 0 (constant on the horizon; new in version 1.1): there are none, except for K = 1 and the critical mass, where the space of these modes has dimension one and is written down;
-- vector type (new in version 1.1): there are none;
-- tensor type (new in version 1.1): there are none under the bound of Theorem 2.
+- scalar modes with k = 0 (constant on the horizon): there are none, except for K = 1 and the critical mass, where the space of these modes has dimension one and is written down;
+- scalar modes with l = 1 on the round sphere (added in version 1.2): there are none;
+- vector type: there are none;
+- tensor type: there are none under the bound of Theorem 2.
 
 The files use only the three standard axioms of Lean and no `sorry`; a workflow builds them and replays them through the kernel.
 
-**This does not prove Theorem 1, Theorem 2, Conjecture 3.12 or Conjecture B.** In Lean the equations for the components of a mode are hypotheses, and so are the conditions at r_h and at infinity. Programs in the same folder compare the equations with the linearised Ricci tensor. Not formalised: the decomposition into modes, regularity and decay of the elements of the L² kernel, the reduction of the scalar type to the master equation, the scalar modes with l = 1, part (c) of Theorem 2, and that constant curvature implies the bound for tensor modes. For these the paper is the only proof. Details: `lean/README.md`.
+**This does not prove Theorem 1, Theorem 2, Conjecture 3.12 or Conjecture B.** In Lean the equations for the components of a mode are hypotheses, and so are the conditions at r_h and at infinity. Programs in the same folder compare the equations with the linearised Ricci tensor. Not formalised: the decomposition into modes, regularity and decay of the elements of the L² kernel, the reduction of the scalar type with k² > max(nK, 0) to the master equation, that l = 1 on the round sphere is the only scalar case with k² = nK > 0, part (c) of Theorem 2, and that constant curvature implies the bound for tensor modes. For these the paper is the only proof. Details: `lean/README.md`.
 
 ## Status
 Not peer reviewed, and nobody outside the project has checked it. Only the analysis of the radial equations is formalised (see Formal proofs), not the proofs as a whole. AI tools were used for assistance in all parts of this work: finding and writing the proofs, the programs, the Lean files, the literature search, the internal checks and the text. The author takes responsibility for the content.
 
 ## Versions
+- 1.2 (24 December 2026): Lean file for the scalar modes with l = 1 (`lean/KTDipole.lean`). In the paper only the paragraph on the formal part in the last section is changed.
 - 1.1 (24 December 2026): Lean files for the scalar modes with k = 0, for the vector type and for the tensor type. In the paper only the paragraph on the formal part in the last section is changed.
-- 1.0 (24 December 2026): first version.
+- 1.0 (24 December 2026): the paper, the programs, and the Lean files for scalar modes with k² > max(nK, 0).
 
 ## Licence
 Copyright (c) 2026 Arhan Canli (Quantavane). Text: CC BY 4.0 (`LICENSE`). Programs: MIT (`LICENSE-CODE`).
